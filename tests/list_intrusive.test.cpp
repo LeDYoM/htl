@@ -13,12 +13,19 @@ struct IntrusiveListElement
     IntrusiveListElement(int _) : data{_} {}
 };
 
-TEST_CASE("list_intrusive::list_intrusive constructors",
+TEST_CASE("list_intrusive::list_intrusive default constructor",
           "[htypes][list_intrusive]")
 {
     list_intrusive<IntrusiveListElement> v;
     CHECK(v.empty());
     CHECK(v.size() == 0U);
+}
+
+
+TEST_CASE("list_intrusive::list_intrusive::push_back",
+          "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
 
     v.push_back(1);
     CHECK_FALSE(v.empty());
