@@ -17,7 +17,7 @@ concept DoublyLinkedNode = requires {
 };
 
 export template <typename T>
-requires DoublyLinkedNode<T>
+    requires DoublyLinkedNode<T>
 class basic_list_intrusive_iterator final
 {
     T* m_pointer{nullptr};
@@ -59,6 +59,8 @@ public:
 
     bool operator==(basic_list_intrusive_iterator const& rhs) const noexcept =
         default;
+
+    bool operator==(nullptr_t) const noexcept { return m_pointer == nullptr; }
 };
 
 export template <typename T>
@@ -97,6 +99,8 @@ public:
 
     bool operator==(basic_list_intrusive_const_iterator const& rhs)
         const noexcept = default;
+
+    bool operator==(nullptr_t) const noexcept { return m_pointer == nullptr; }
 };
 
 /**
@@ -147,6 +151,49 @@ public:
         m_begin{begin}
     {}
 
+    constexpr bool operator==(basic_list_intrusive const& rhs) const
+    {
+        auto this_iterator{begin()};
+        auto rhs_iterator{rhs.begin()};
+
+        while (this_iterator != nullptr)
+        {
+            if (rhs_iterator == nullptr)
+            {
+                return false;
+            }
+            else
+            {
+                if (!(*this_iterator == *rhs_iterator))
+                {
+                    return false;
+                }
+            }
+            ++this_iterator;
+            ++rhs_iterator;
+        }
+
+        return rhs_iterator == nullptr;
+    }
+
+    constexpr iterator begin() noexcept { return iterator{m_begin}; }
+
+    constexpr const_iterator begin() const noexcept
+    {
+        return const_iterator{m_begin};
+    }
+
+    constexpr const_iterator cbegin() const noexcept { return begin(); }
+
+    constexpr iterator end() noexcept { return iterator{nullptr}; }
+
+    constexpr const_iterator end() const noexcept
+    {
+        return const_iterator{nullptr};
+    }
+
+    constexpr const_iterator cend() const noexcept { return end(); }
+
     constexpr bool empty() const noexcept { return m_begin == nullptr; }
 
     constexpr size_type size() const noexcept
@@ -178,7 +225,7 @@ public:
             // List is not empty
             value->prev  = m_last;
             m_last->next = value;
-            m_last = value;
+            m_last       = value;
         }
     }
 
@@ -209,6 +256,49 @@ public:
 
     T& back() { return *m_last; }
 
-    void pop_back() {}
+    T* extract_back()
+    {
+        if (m_last != nullptr)
+        {
+            auto* current_last{m_last};
+            if (m_begin == m_last)
+            {
+                m_begin = nullptr;
+                m_last  = nullptr;
+            }
+            else
+            {
+                m_last = m_last->prev;
+            }
+
+            if (m_last != nullptr)
+            {
+                m_last->next = nullptr;
+            }
+            return current_last;
+        }
+        return nullptr;
+    }
+
+    void pop_back()
+    {
+        T* extracted{extract_back()};
+        if (extracted != nullptr)
+        {
+            delete extracted;
+        }
+    }
+
+    void clear()
+    {
+        if (m_begin != nullptr)
+        {
+            auto current_size{size()};
+            for (decltype(current_size) i{0U}; i < current_size; ++i)
+            {
+                pop_back();
+            }
+        }
+    }
 };
 }  // namespace htps

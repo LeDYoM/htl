@@ -11,6 +11,11 @@ struct IntrusiveListElement
     int data;
 
     IntrusiveListElement(int _) : data{_} {}
+
+    bool operator==(IntrusiveListElement const& rhs) const noexcept
+    {
+        return data == rhs.data;
+    }
 };
 
 TEST_CASE("list_intrusive::list_intrusive default constructor",
@@ -21,6 +26,75 @@ TEST_CASE("list_intrusive::list_intrusive default constructor",
     CHECK(v.size() == 0U);
 }
 
+TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
+    CHECK(v.empty());
+    CHECK(v.size() == 0U);
+
+    v.push_back(IntrusiveListElement{0});
+    v.push_back(1);
+    v.push_back(2);
+    v.push_back(3);
+
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 4U);
+
+    int counter{0};
+    for (auto&& element : v)
+    {
+        CHECK(element == counter++);
+    }
+    CHECK(counter == 4);
+
+    list_intrusive<IntrusiveListElement> v2;
+    CHECK(v2.empty());
+    CHECK(v2.size() == 0U);
+
+    v2.push_back(IntrusiveListElement{0});
+    v2.push_back(1);
+    v2.push_back(2);
+    v2.push_back(3);
+
+    CHECK_FALSE(v2.empty());
+    CHECK(v2.size() == 4U);
+
+    int counter2{0};
+    for (auto&& element : v2)
+    {
+        CHECK(element == counter2++);
+    }
+    CHECK(counter2 == 4);
+
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+
+    v.push_back(4);
+    CHECK(v != v2);
+    CHECK_FALSE(v == v2);
+
+    v2.push_back(4);
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+
+    v.clear();
+    v2.clear();
+
+    CHECK(v.empty());
+    CHECK(v2.empty());
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+}
+
+TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v{v2};
+        CHECK(v.empty());
+        CHECK(v2.empty());
+    }
+}
 
 TEST_CASE("list_intrusive::list_intrusive::push_back",
           "[htypes][list_intrusive]")
