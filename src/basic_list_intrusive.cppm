@@ -151,6 +151,12 @@ public:
         m_begin{begin}
     {}
 
+    /*
+    constexpr basic_list_intrusive(basic_list_intrusive const& rhs)
+    {
+        while ()
+    }
+*/
     constexpr bool operator==(basic_list_intrusive const& rhs) const
     {
         auto this_iterator{begin()};
