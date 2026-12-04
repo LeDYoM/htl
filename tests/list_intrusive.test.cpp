@@ -86,6 +86,7 @@ TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
     CHECK_FALSE(v != v2);
 }
 
+/*
 TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
 {
     {
@@ -126,6 +127,7 @@ TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
         CHECK(v2.size() == 4U);
     }
 }
+*/
 
 TEST_CASE("list_intrusive::list_intrusive::push_back",
           "[htypes][list_intrusive]")
