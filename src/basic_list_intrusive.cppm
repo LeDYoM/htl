@@ -115,7 +115,6 @@ export template <typename T, typename Allocator>
 class basic_list_intrusive final
 {
     T* m_begin{nullptr};
-    T* m_last{nullptr};
 
 public:
     using iterator =
@@ -139,12 +138,18 @@ public:
     constexpr basic_list_intrusive() noexcept = default;
 
     explicit constexpr basic_list_intrusive(T const& data) :
-        m_begin{Allocator::make_one(data)}, m_last{m_begin}
-    {}
+        m_begin{Allocator::make_one(data)}
+    {
+        m_begin->next = nullptr;
+        m_begin->prev = nullptr;
+    }
 
     explicit constexpr basic_list_intrusive(T data) :
-        m_begin{Allocator::make_one(move(data))}, m_last{m_begin}
-    {}
+        m_begin{Allocator::make_one(move(data))}
+    {
+        m_begin->next = nullptr;
+        m_begin->prev = nullptr;
+    }
 
     explicit constexpr basic_list_intrusive(const_iterator begin,
                                             const_iterator end) :
@@ -219,19 +224,18 @@ public:
     {
         value->next = nullptr;
 
-        if (m_last == nullptr)
+        if (m_begin == nullptr)
         {
             // List is empty
-            value->prev = nullptr;
-            m_begin     = value;
-            m_last      = value;
+            m_begin       = value;
+            m_begin->prev = value;
         }
         else
         {
             // List is not empty
-            value->prev  = m_last;
-            m_last->next = value;
-            m_last       = value;
+            value->prev  = m_begin->prev;
+            m_begin->prev->next = value;
+            m_begin->prev = value;
         }
     }
 
@@ -258,29 +262,24 @@ public:
 
     T& front() { return *m_begin; }
 
-    T const& back() const { return *m_last; }
+    T const& back() const { return *(m_begin->prev); }
 
-    T& back() { return *m_last; }
+    T& back() { return *(m_begin->prev); }
 
     T* extract_back()
     {
-        if (m_last != nullptr)
+        if (m_begin != nullptr)
         {
-            auto* current_last{m_last};
-            if (m_begin == m_last)
+            auto* current_last{m_begin->prev};
+            if (m_begin == m_begin->prev)
             {
                 m_begin = nullptr;
-                m_last  = nullptr;
             }
             else
             {
-                m_last = m_last->prev;
+                m_begin->prev = current_last->prev;
             }
 
-            if (m_last != nullptr)
-            {
-                m_last->next = nullptr;
-            }
             return current_last;
         }
         return nullptr;

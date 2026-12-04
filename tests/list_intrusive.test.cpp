@@ -33,8 +33,11 @@ TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
     CHECK(v.size() == 0U);
 
     v.push_back(IntrusiveListElement{0});
+    CHECK(v.size() == 1U);
     v.push_back(1);
+    CHECK(v.size() == 2U);
     v.push_back(2);
+    CHECK(v.size() == 3U);
     v.push_back(3);
 
     CHECK_FALSE(v.empty());
