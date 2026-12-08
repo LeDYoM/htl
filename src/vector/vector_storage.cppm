@@ -59,7 +59,7 @@ public:
 
     /**
      * @brief Move constructor.
-     * @param other r-value reference to an object
+     * @param other rvalue reference to an object
      * @return this vector
      */
     constexpr vector_storage(vector_storage&& other) noexcept :

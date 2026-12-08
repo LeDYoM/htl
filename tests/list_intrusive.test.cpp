@@ -98,6 +98,12 @@ TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
         CHECK(v2.empty());
         CHECK(v == v2);
         CHECK_FALSE(v != v2);
+        v2.push_back(1);
+        v.push_back(2);
+        v2 = v;
+        CHECK(v.front() == 2);
+        CHECK(v2.front() == 2);
+        CHECK(v == v2);
     }
 
     {
@@ -127,6 +133,61 @@ TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
         CHECK(v != v2);
         CHECK(v.size() == 5U);
         CHECK(v2.size() == 4U);
+    }
+}
+
+TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2{move(v)};
+        CHECK(v.empty());
+        CHECK(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        v2.push_back(1);
+        v.push_back(2);
+        v2 = move(v);
+        CHECK(v2.front() == 2);
+    }
+
+    {
+        list_intrusive<IntrusiveListElement> v;
+        v.push_back(IntrusiveListElement{0});
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+
+        list_intrusive<IntrusiveListElement> v2{v};
+        CHECK_FALSE(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 4U);
+
+        v.push_back(4);
+        v2 = move(v);
+        CHECK_FALSE(v == v2);
+        CHECK(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 5U);
+
+        v2.pop_back();
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 4U);
+
+        v2.clear();
+        v2 = move(v);
+        CHECK(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v2.size() == 4U);
+        v2.push_back(10);
+        CHECK(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v2.size() == 5U);
     }
 }
 

@@ -3,6 +3,7 @@ module;
 #include <initializer_list>
 #include <cassert>
 #include <concepts>
+#include <utility>
 
 export module htypes:basic_intrusive_list;
 
@@ -161,6 +162,10 @@ public:
         *this = rhs;
     }
 
+    constexpr basic_list_intrusive(basic_list_intrusive&& rhs) :
+        m_begin{std::exchange(rhs.m_begin, nullptr)}
+    {}
+
     constexpr bool operator==(basic_list_intrusive const& rhs) const
     {
         auto this_iterator{begin()};
@@ -196,6 +201,12 @@ public:
         {
             push_back((*rhs_iterator++));
         }
+        return *this;
+    }
+
+    constexpr basic_list_intrusive& operator=(basic_list_intrusive&& rhs)
+    {
+        std::swap(m_begin, rhs.m_begin);
         return *this;
     }
 
@@ -289,7 +300,7 @@ public:
             }
             else
             {
-                m_begin->prev = current_last->prev;
+                m_begin->prev       = current_last->prev;
                 m_begin->prev->next = nullptr;
             }
 
