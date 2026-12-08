@@ -156,12 +156,11 @@ public:
         m_begin{begin}
     {}
 
-    /*
     constexpr basic_list_intrusive(basic_list_intrusive const& rhs)
     {
-        while ()
+        *this = rhs;
     }
-*/
+
     constexpr bool operator==(basic_list_intrusive const& rhs) const
     {
         auto this_iterator{begin()};
@@ -185,6 +184,19 @@ public:
         }
 
         return rhs_iterator == nullptr;
+    }
+
+    constexpr basic_list_intrusive& operator=(basic_list_intrusive const& rhs)
+    {
+        clear();
+
+        const_iterator rhs_iterator{rhs.begin()};
+
+        while (rhs_iterator != nullptr)
+        {
+            push_back((*rhs_iterator++));
+        }
+        return *this;
     }
 
     constexpr iterator begin() noexcept { return iterator{m_begin}; }
@@ -233,9 +245,9 @@ public:
         else
         {
             // List is not empty
-            value->prev  = m_begin->prev;
+            value->prev         = m_begin->prev;
             m_begin->prev->next = value;
-            m_begin->prev = value;
+            m_begin->prev       = value;
         }
     }
 
@@ -278,6 +290,7 @@ public:
             else
             {
                 m_begin->prev = current_last->prev;
+                m_begin->prev->next = nullptr;
             }
 
             return current_last;
