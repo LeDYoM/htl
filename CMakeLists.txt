@@ -25,7 +25,15 @@ include(c_l_u_a)
 set(target htl)
 add_library(${target} OBJECT)
 
-target_sources(${target} PRIVATE FILE_SET CXX_MODULES FILES
+target_sources(${target} PRIVATE FILE_SET CXX_MODULES
+  FILES
+  src/list/basic_list_const_iterator.cppm
+  src/list/basic_list_intrusive.cppm
+  src/list/basic_list_iterator.cppm
+  src/list/basic_list.cppm
+  src/list/doubly_linked_node.cppm
+  src/list/list_intrusive.cppm
+  src/list/list.cppm
   src/memory/allocator_malloc_free.cppm
   src/memory/allocator_type.cppm
   src/memory/allocatorfunc.cppm
@@ -44,8 +52,6 @@ target_sources(${target} PRIVATE FILE_SET CXX_MODULES FILES
   src/array.cppm
   src/algos.cppm
   src/basic_dictionary.cppm
-  src/basic_list_intrusive.cppm
-  src/basic_list.cppm
   src/basic_str.cppm
   src/basic_types.cppm
   src/cast.cppm
@@ -54,8 +60,6 @@ target_sources(${target} PRIVATE FILE_SET CXX_MODULES FILES
   src/hash_table.cppm
   src/hash.cppm
   src/htypes.cppm
-  src/list_intrusive.cppm
-  src/list.cppm
   src/lockable_vector.cppm
   src/menum.cppm
   src/p_impl_pointer.cppm

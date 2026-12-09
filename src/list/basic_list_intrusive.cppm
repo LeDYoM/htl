@@ -2,108 +2,17 @@ module;
 
 #include <initializer_list>
 #include <cassert>
-#include <concepts>
 #include <utility>
 
 export module htypes:basic_intrusive_list;
 
 import :btypes;
+import :doubly_linked_node;
+import :basic_list_iterator;
+import :basic_list_const_iterator;
 
 namespace htps
 {
-template <class T>
-concept DoublyLinkedNode = requires {
-    requires std::same_as<decltype(&T::prev), T * T::*>;
-    requires std::same_as<decltype(&T::next), T * T::*>;
-};
-
-export template <typename T>
-    requires DoublyLinkedNode<T>
-class basic_list_intrusive_iterator final
-{
-    T* m_pointer{nullptr};
-
-public:
-    using reference       = T&;        //< Reference to member
-    using const_reference = const T&;  //< Const reference to members
-    using pointer         = T*;        //< Pointer to the contained data type
-    using const_pointer =
-        T const*;  //< Pointer to const to the contained data type
-
-    explicit constexpr basic_list_intrusive_iterator(T* element) noexcept :
-        m_pointer{element}
-    {}
-
-    constexpr pointer operator->() noexcept { return m_pointer; }
-    constexpr const_pointer operator->() const noexcept { return m_pointer; }
-
-    constexpr pointer get() noexcept { return m_pointer; }
-    constexpr const_pointer get() const noexcept { return m_pointer; }
-
-    constexpr reference operator*() noexcept { return *m_pointer; }
-    constexpr const_reference operator*() const noexcept { return *m_pointer; }
-
-    // Prefix increment
-    basic_list_intrusive_iterator& operator++()
-    {
-        m_pointer = m_pointer->next;
-        return *this;
-    }
-
-    // Postfix increment
-    basic_list_intrusive_iterator operator++(int)
-    {
-        basic_list_intrusive_iterator tmp{*this};
-        (void)(++(*this));
-        return tmp;
-    }
-
-    bool operator==(basic_list_intrusive_iterator const& rhs) const noexcept =
-        default;
-
-    bool operator==(nullptr_t) const noexcept { return m_pointer == nullptr; }
-};
-
-export template <typename T>
-class basic_list_intrusive_const_iterator final
-{
-    T const* m_pointer{nullptr};
-
-public:
-    using const_reference = const T&;  //< Const reference to members
-    using const_pointer =
-        T const*;  //< Pointer to const to the contained data type
-
-    explicit constexpr basic_list_intrusive_const_iterator(
-        T const* element) noexcept :
-        m_pointer{element}
-    {}
-
-    constexpr const_pointer operator->() const noexcept { return m_pointer; }
-    constexpr const_pointer get() const noexcept { return m_pointer; }
-    constexpr const_reference operator*() const noexcept { return *m_pointer; }
-
-    // Prefix increment
-    basic_list_intrusive_const_iterator& operator++()
-    {
-        m_pointer = m_pointer->next;
-        return *this;
-    }
-
-    // Postfix increment
-    basic_list_intrusive_const_iterator operator++(int)
-    {
-        basic_list_intrusive_const_iterator tmp{*this};
-        (void)(++(*this));
-        return tmp;
-    }
-
-    bool operator==(basic_list_intrusive_const_iterator const& rhs)
-        const noexcept = default;
-
-    bool operator==(nullptr_t) const noexcept { return m_pointer == nullptr; }
-};
-
 /**
  * @brief Class implementing a list of nodes.
  * This basic implementation is the intrusive version. It will serve a a base to
@@ -113,15 +22,16 @@ public:
  * @tparam Allocator Allocator policy class.
  */
 export template <typename T, typename Allocator>
+    requires doubly_linked_node<T>
 class basic_list_intrusive final
 {
     T* m_begin{nullptr};
 
 public:
     using iterator =
-        basic_list_intrusive_iterator<T>;  //< Iterator for the values
+        basic_list_iterator<T>;  //< Iterator for the values
     using const_iterator =
-        basic_list_intrusive_const_iterator<T>;  //< Iterator pointing to const
+        basic_list_const_iterator<T>;  //< Iterator pointing to const
                                                  // values
     using reference       = T&;                  //< Reference to member
     using rv_reference    = T&&;                 //< r-value reference to member
