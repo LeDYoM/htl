@@ -16,6 +16,8 @@ public:
     using const_pointer =
         T const*;  //< Pointer to const to the contained data type
 
+    constexpr basic_list_iterator() noexcept = default;
+
     explicit constexpr basic_list_iterator(T* element) noexcept :
         m_pointer{element}
     {}
@@ -41,6 +43,21 @@ public:
     {
         basic_list_iterator tmp{*this};
         (void)(++(*this));
+        return tmp;
+    }
+
+    // Prefix decrement
+    basic_list_iterator& operator--()
+    {
+        m_pointer = m_pointer->prev;
+        return *this;
+    }
+
+    // Postfix decrement
+    basic_list_iterator operator--(int)
+    {
+        basic_list_iterator tmp{*this};
+        (void)(--(*this));
         return tmp;
     }
 

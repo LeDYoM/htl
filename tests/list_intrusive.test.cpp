@@ -26,6 +26,27 @@ TEST_CASE("list_intrusive::list_intrusive default constructor",
     CHECK(v.size() == 0U);
 }
 
+TEST_CASE("list_intrusive::list_intrusive pointer pair constructor",
+          "[htypes][list_intrusive]")
+{
+    IntrusiveListElement data[] = {0,1,2,3,4,5};
+    list_intrusive<IntrusiveListElement> v(&data[0], &data[6]);
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+}
+
+TEST_CASE("list_intrusive::list_intrusive initializer_list constructor",
+          "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0,1,2,3,4,5};
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+}
+
 TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
 {
     list_intrusive<IntrusiveListElement> v;
@@ -191,8 +212,7 @@ TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
     }
 }
 
-TEST_CASE("list_intrusive::list_intrusive::push_back",
-          "[htypes][list_intrusive]")
+TEST_CASE("list_intrusive::push_back", "[htypes][list_intrusive]")
 {
     list_intrusive<IntrusiveListElement> v;
 
@@ -213,4 +233,56 @@ TEST_CASE("list_intrusive::list_intrusive::push_back",
     v.emplace_back(4);
     CHECK_FALSE(v.empty());
     CHECK(v.size() == 4U);
+}
+
+TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2;
+
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+        v.push_back(4);
+        v.push_back(5);
+
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 0U);
+
+        std::swap(v, v2);
+        CHECK(v2.size() == 5U);
+        CHECK(v.size() == 0U);
+    }
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2;
+
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+        v.push_back(4);
+        v.push_back(5);
+
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 0U);
+
+        v.swap(v2);
+        CHECK(v2.size() == 5U);
+        CHECK(v.size() == 0U);
+    }
+}
+
+TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0,1,2,3,4,5};
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+
+    auto it{v.begin()};
+    it++;
+
+    v.insert(it, 10);
 }

@@ -28,14 +28,13 @@ class basic_list_intrusive final
     T* m_begin{nullptr};
 
 public:
-    using iterator =
-        basic_list_iterator<T>;  //< Iterator for the values
+    using iterator = basic_list_iterator<T>;  //< Iterator for the values
     using const_iterator =
         basic_list_const_iterator<T>;  //< Iterator pointing to const
-                                                 // values
-    using reference       = T&;                  //< Reference to member
-    using rv_reference    = T&&;                 //< r-value reference to member
-    using const_reference = const T&;            //< Const reference to members
+                                       // values
+    using reference       = T&;        //< Reference to member
+    using rv_reference    = T&&;       //< r-value reference to member
+    using const_reference = const T&;  //< Const reference to members
     using value_type      = T;   //< Value type of the contained data member
     using pointer         = T*;  //< Pointer to the contained data type
     using const_pointer =
@@ -62,10 +61,27 @@ public:
         m_begin->prev = nullptr;
     }
 
-    explicit constexpr basic_list_intrusive(const_iterator begin,
-                                            const_iterator end) :
-        m_begin{begin}
-    {}
+    /**
+     * @brief Construct from a couple of iterators
+     * @note: In this case, the value for prev and next will be overwritten
+     * @param[in] begin First element of the pair of iterators
+     * @param[in] end One past the last element of the pair of iterators
+     */
+    constexpr basic_list_intrusive(pointer begin, pointer end)
+    {
+        while (begin != end)
+        {
+            push_back(begin++);
+        }
+    }
+
+    explicit constexpr basic_list_intrusive(std::initializer_list<T> ilist)
+    {
+        for (auto&& elem : ilist)
+        {
+            push_back(elem);
+        }
+    }
 
     constexpr basic_list_intrusive(basic_list_intrusive const& rhs)
     {
@@ -114,10 +130,30 @@ public:
         return *this;
     }
 
-    constexpr basic_list_intrusive& operator=(basic_list_intrusive&& rhs)
+    constexpr void swap(basic_list_intrusive& rhs) noexcept
+    {
+        std::swap(m_begin, rhs.m_begin);
+    }
+
+    constexpr basic_list_intrusive& operator=(
+        basic_list_intrusive&& rhs) noexcept
     {
         std::swap(m_begin, rhs.m_begin);
         return *this;
+    }
+
+    constexpr iterator insert(iterator it, T const& element)
+    {
+
+    }
+
+    constexpr iterator insert(iterator it, T&& element)
+    {
+        auto p_element{Allocator::make_one(move(element))};
+        p_element->next = (it != nullptr) ? it-> next : nullptr;
+        p_element->prev = (it != nullptr) ? it : iterator{};
+        it->next->prev = p_element;
+        it->next = p_element;
     }
 
     constexpr iterator begin() noexcept { return iterator{m_begin}; }
