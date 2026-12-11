@@ -284,5 +284,14 @@ TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
     auto it{v.begin()};
     it++;
 
-    v.insert(it, 10);
+    auto iterator {v.insert(it, 10)};
+    CHECK(*iterator == 10);
+    CHECK(*(--iterator) == 1);
+    CHECK(*(++(++iterator)) == 2);
+
+    CHECK(v.size() == 7U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{0,1,10,2,3,4,5});
 }

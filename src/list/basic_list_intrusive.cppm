@@ -142,18 +142,24 @@ public:
         return *this;
     }
 
-    constexpr iterator insert(iterator it, T const& element)
-    {
+    constexpr iterator insert(iterator it, T const& element) {}
 
-    }
-
+    /**
+     * @brief Insert an element in the list.
+     * Insert an element at a given position in the list.
+     * @param it Position where to insert the new element. nullptr means at
+     * front.
+     * @param element rvalue of the element to insert.
+     * @return iterator to the new inserted element.
+     */
     constexpr iterator insert(iterator it, T&& element)
     {
         auto p_element{Allocator::make_one(move(element))};
-        p_element->next = (it != nullptr) ? it-> next : nullptr;
-        p_element->prev = (it != nullptr) ? it : iterator{};
-        it->next->prev = p_element;
-        it->next = p_element;
+        p_element->next = (it != nullptr) ? it->next : nullptr;
+        p_element->prev = (it != nullptr) ? it.get() : nullptr;
+        it->next->prev  = p_element;
+        it->next        = p_element;
+        return iterator{p_element};
     }
 
     constexpr iterator begin() noexcept { return iterator{m_begin}; }
