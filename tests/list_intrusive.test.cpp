@@ -29,7 +29,7 @@ TEST_CASE("list_intrusive::list_intrusive default constructor",
 TEST_CASE("list_intrusive::list_intrusive pointer pair constructor",
           "[htypes][list_intrusive]")
 {
-    IntrusiveListElement data[] = {0,1,2,3,4,5};
+    IntrusiveListElement data[] = {0, 1, 2, 3, 4, 5};
     list_intrusive<IntrusiveListElement> v(&data[0], &data[6]);
 
     CHECK(v.size() == 6U);
@@ -40,7 +40,7 @@ TEST_CASE("list_intrusive::list_intrusive pointer pair constructor",
 TEST_CASE("list_intrusive::list_intrusive initializer_list constructor",
           "[htypes][list_intrusive]")
 {
-    list_intrusive<IntrusiveListElement> v{0,1,2,3,4,5};
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
 
     CHECK(v.size() == 6U);
     CHECK(v.front() == 0);
@@ -275,7 +275,7 @@ TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
 
 TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
 {
-    list_intrusive<IntrusiveListElement> v{0,1,2,3,4,5};
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
 
     CHECK(v.size() == 6U);
     CHECK(v.front() == 0);
@@ -284,7 +284,7 @@ TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
     auto it{v.begin()};
     it++;
 
-    auto iterator {v.insert(it, 10)};
+    auto iterator{v.insert(it, 10)};
     CHECK(*iterator == 10);
     CHECK(*(--iterator) == 1);
     CHECK(*(++(++iterator)) == 2);
@@ -293,5 +293,9 @@ TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
     CHECK(v.front() == 0);
     CHECK(v.back() == 5);
 
-    CHECK(v == list_intrusive<IntrusiveListElement>{0,1,10,2,3,4,5});
+    CHECK(v == list_intrusive<IntrusiveListElement>{0, 1, 10, 2, 3, 4, 5});
+
+    auto iterator_float{v.insert(v.end(), 10)};
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{11, 0, 1, 10, 2, 3, 4, 5});
 }

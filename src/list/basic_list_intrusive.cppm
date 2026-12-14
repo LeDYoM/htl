@@ -155,11 +155,30 @@ public:
     constexpr iterator insert(iterator it, T&& element)
     {
         auto p_element{Allocator::make_one(move(element))};
-        p_element->next = (it != nullptr) ? it->next : nullptr;
-        p_element->prev = (it != nullptr) ? it.get() : nullptr;
-        it->next->prev  = p_element;
-        it->next        = p_element;
-        return iterator{p_element};
+
+        // Cover insert at the beginning and/or empty list
+        if (it == nullptr)
+        {
+            push_front(p_element);
+            return iterator{p_element};
+        }
+        // Cover insert at the end with at least one element
+        else if (it->next == nullptr)
+        {
+            push_back(p_element);
+            return iterator{p_element};
+        }
+        // Other cases: At least one element that is not the last, so at least
+        // two elements
+        else
+        {
+            p_element->next = it->next;
+            p_element->prev = it->prev;
+
+            it->next->prev = p_element;
+            it->next       = p_element;
+            return iterator{p_element};
+        }
     }
 
     constexpr iterator begin() noexcept { return iterator{m_begin}; }
@@ -231,6 +250,37 @@ public:
     {
         T* new_value{Allocator::make_one(forward<Args>(args)...)};
         push_back(new_value);
+    }
+
+    void push_front(T* value)
+    {
+        value->next = nullptr;
+
+        if (m_begin == nullptr)
+        {
+            // List is empty
+            m_begin       = value;
+            m_begin->prev = value;
+        }
+        else
+        {
+            // List is not empty
+            value->prev         = m_begin->prev;
+            m_begin->prev->next = value;
+            m_begin->prev       = value;
+        }
+    }
+
+    void push_front(T const& value)
+    {
+        T* new_value{Allocator::make_one(value)};
+        push_front(new_value);
+    }
+
+    void push_front(T&& value)
+    {
+        T* new_value{Allocator::make_one(move(value))};
+        push_front(new_value);
     }
 
     T const& front() const { return *m_begin; }
