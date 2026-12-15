@@ -173,7 +173,7 @@ public:
         else
         {
             p_element->next = it->next;
-            p_element->prev = it->prev;
+            p_element->prev = it.get();
 
             it->next->prev = p_element;
             it->next       = p_element;
