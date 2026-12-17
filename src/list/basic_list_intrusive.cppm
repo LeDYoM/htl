@@ -88,7 +88,7 @@ public:
         *this = rhs;
     }
 
-    constexpr basic_list_intrusive(basic_list_intrusive&& rhs) :
+    constexpr basic_list_intrusive(basic_list_intrusive&& rhs) noexcept :
         m_begin{std::exchange(rhs.m_begin, nullptr)}
     {}
 
@@ -142,20 +142,8 @@ public:
         return *this;
     }
 
-    constexpr iterator insert(iterator it, T const& element) {}
-
-    /**
-     * @brief Insert an element in the list.
-     * Insert an element at a given position in the list.
-     * @param it Position where to insert the new element. nullptr means at
-     * front.
-     * @param element rvalue of the element to insert.
-     * @return iterator to the new inserted element.
-     */
-    constexpr iterator insert(iterator it, T&& element)
+    constexpr iterator insert(iterator it, T* p_element)
     {
-        auto p_element{Allocator::make_one(move(element))};
-
         // Cover insert at the beginning and/or empty list
         if (it == nullptr)
         {
@@ -179,6 +167,24 @@ public:
             it->next       = p_element;
             return iterator{p_element};
         }
+    }
+
+    /**
+     * @brief Insert an element in the list.
+     * Insert an element at a given position in the list.
+     * @param it Position where to insert the new element. nullptr means at
+     * front.
+     * @param element rvalue of the element to insert.
+     * @return iterator to the new inserted element.
+     */
+    constexpr iterator insert(iterator it, T&& element)
+    {
+        return insert(it, Allocator::make_one(move(element)));
+    }
+
+    constexpr iterator insert(iterator it, T const& element)
+    {
+        return insert(it, Allocator::make_one(element));
     }
 
     constexpr iterator begin() noexcept { return iterator{m_begin}; }
@@ -254,20 +260,16 @@ public:
 
     void push_front(T* value)
     {
-        value->next = nullptr;
-
         if (m_begin == nullptr)
         {
-            // List is empty
-            m_begin       = value;
-            m_begin->prev = value;
+            push_back(value);
         }
         else
         {
-            // List is not empty
-            value->prev         = m_begin->prev;
-            m_begin->prev->next = value;
-            m_begin->prev       = value;
+            value->prev   = m_begin->prev;
+            value->next   = m_begin;
+            m_begin->prev = value;
+            m_begin       = value;
         }
     }
 

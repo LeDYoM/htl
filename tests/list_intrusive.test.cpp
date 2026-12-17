@@ -273,6 +273,29 @@ TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
     }
 }
 
+TEST_CASE("list_intrusive::push_front", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
+
+    CHECK(v.empty());
+    CHECK(v.size() == 0U);
+
+    v.push_front(1);
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 1U);
+
+    v.push_front(2);
+    CHECK(v.size() == 2U);
+
+    v.push_front(3);
+    CHECK(v.size() == 3U);
+
+    v.push_front(4);
+    CHECK(v.size() == 4U);
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{4, 3, 2, 1});
+}
+
 TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
 {
     list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
@@ -295,7 +318,52 @@ TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
 
     CHECK(v == list_intrusive<IntrusiveListElement>{0, 1, 10, 2, 3, 4, 5});
 
-    auto iterator_float{v.insert(v.end(), 10)};
+    auto iterator_float{v.insert(v.end(), 11)};
 
     CHECK(v == list_intrusive<IntrusiveListElement>{11, 0, 1, 10, 2, 3, 4, 5});
+}
+
+TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{11, 0, 1, 10, 2, 3, 4, 5};
+
+    {
+        v.push_back(6);
+        v.push_front(12);
+
+        CHECK(v.size() == 10U);
+        CHECK_FALSE(v.empty());
+
+        auto it{v.cbegin()};
+        static_assert(std::is_same_v<
+                      decltype(it),
+                      list_intrusive<IntrusiveListElement>::const_iterator>);
+
+        CHECK((*it++) == 12);
+        CHECK((*it++) == 11);
+        CHECK((*it++) == 0);
+        CHECK((*it++) == 1);
+        CHECK((*it++) == 10);
+        CHECK((*it++) == 2);
+        CHECK((*it++) == 3);
+        CHECK((*it++) == 4);
+        CHECK((*it++) == 5);
+        CHECK((*it++) == 6);
+        CHECK(it == v.cend());
+    }
+
+    {
+        auto it_last{--(v.cbegin())};
+        CHECK((*it_last--) == 6);
+        CHECK((*it_last--) == 5);
+        CHECK((*it_last--) == 4);
+        CHECK((*it_last--) == 3);
+        CHECK((*it_last--) == 2);
+        CHECK((*it_last--) == 10);
+        CHECK((*it_last--) == 1);
+        CHECK((*it_last--) == 0);
+        CHECK((*it_last--) == 11);
+        CHECK((*it_last--) == 12);
+        CHECK(it_last == --v.cbegin());
+    }
 }
