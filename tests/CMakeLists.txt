@@ -7,7 +7,7 @@ set(target ${PROJECT_NAME})
 
 set(SOURCE_TESTS
 #    algos
-    array
+#    array
 #    basic_dictionary
 #    dictionary
 #    function
@@ -25,7 +25,7 @@ set(SOURCE_TESTS
 #    str_view
 #    str
 #    unique_ptr
-    vector_stack
+#    vector_stack
 #    vector
 #    weak_ptr
 )

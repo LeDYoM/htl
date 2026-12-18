@@ -4,7 +4,7 @@ module;
 #include <cassert>
 #include <utility>
 
-export module htypes:basic_intrusive_list;
+export module htypes:basic_list_intrusive;
 
 import :btypes;
 import :doubly_linked_node;
@@ -92,7 +92,7 @@ public:
         m_begin{std::exchange(rhs.m_begin, nullptr)}
     {}
 
-    constexpr bool operator==(basic_list_intrusive const& rhs) const
+    constexpr bool operator==(basic_list_intrusive const& rhs) const noexcept
     {
         auto this_iterator{begin()};
         auto rhs_iterator{rhs.begin()};
@@ -289,11 +289,15 @@ public:
 
     T& front() { return *m_begin; }
 
+    T const& cfront() const { return front(); }
+
     T const& back() const { return *(m_begin->prev); }
 
     T& back() { return *(m_begin->prev); }
 
-    T* extract_back()
+    T const& cback() const { return back(); }
+
+    T* extract_back() noexcept
     {
         if (m_begin != nullptr)
         {

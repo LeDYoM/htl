@@ -35,3 +35,4 @@ export import :vector_storage;
 export import :vector;
 export import :weak_ptr;
 export import :list_intrusive;
+export import :list;

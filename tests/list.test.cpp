@@ -4,13 +4,356 @@ import htypes;
 
 using namespace htps;
 
-TEST_CASE("BasicDictionary::BasicDictionary", "[htypes][basic_dictionry]")
+struct ListElementRaw
 {
-    BasicDictionary<int, int> testBasicDictionary;
-    CHECK(testBasicDictionary.add(0, 5, false));
-    CHECK(testBasicDictionary.find(0)->second == 5);
-    CHECK((*(testBasicDictionary.find_checked(0).second)).second == 5);
-    CHECK(testBasicDictionary.find_index(0).first == true);
-    CHECK(testBasicDictionary.find_index(0).second == 0);
-    CHECK(testBasicDictionary.find_index(1).first == false);
- }
+    int data;
+};
+
+TEST_CASE("list::list default constructor", "[htypes][list]")
+{
+    list<ListElementRaw> v;
+    CHECK(v.empty());
+    CHECK(v.size() == 0U);
+}
+
+TEST_CASE("list::list pointer pair constructor", "[htypes][list]")
+{
+    ListElementRaw data[] = {{0}, {1}, {2}, {3}, {4}, {5}};
+    list<ListElementRaw> v(&data[0], &data[6]);
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front().data == 0);
+    CHECK(v.back().data == 5);
+}
+/*
+TEST_CASE("list_intrusive::list_intrusive initializer_list constructor",
+          "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+}
+
+TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
+    CHECK(v.empty());
+    CHECK(v.size() == 0U);
+
+    v.push_back(IntrusiveListElement{0});
+    CHECK(v.size() == 1U);
+    v.push_back(1);
+    CHECK(v.size() == 2U);
+    v.push_back(2);
+    CHECK(v.size() == 3U);
+    v.push_back(3);
+
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 4U);
+
+    int counter{0};
+    for (auto&& element : v)
+    {
+        CHECK(element == counter++);
+    }
+    CHECK(counter == 4);
+
+    list_intrusive<IntrusiveListElement> v2;
+    CHECK(v2.empty());
+    CHECK(v2.size() == 0U);
+
+    v2.push_back(IntrusiveListElement{0});
+    v2.push_back(1);
+    v2.push_back(2);
+    v2.push_back(3);
+
+    CHECK_FALSE(v2.empty());
+    CHECK(v2.size() == 4U);
+
+    int counter2{0};
+    for (auto&& element : v2)
+    {
+        CHECK(element == counter2++);
+    }
+    CHECK(counter2 == 4);
+
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+
+    v.push_back(4);
+    CHECK(v != v2);
+    CHECK_FALSE(v == v2);
+
+    v2.push_back(4);
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+
+    v.clear();
+    v2.clear();
+
+    CHECK(v.empty());
+    CHECK(v2.empty());
+    CHECK(v == v2);
+    CHECK_FALSE(v != v2);
+}
+
+TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2{v};
+        CHECK(v.empty());
+        CHECK(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        v2.push_back(1);
+        v.push_back(2);
+        v2 = v;
+        CHECK(v.front() == 2);
+        CHECK(v2.front() == 2);
+        CHECK(v == v2);
+    }
+
+    {
+        list_intrusive<IntrusiveListElement> v;
+        v.push_back(IntrusiveListElement{0});
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+
+        list_intrusive<IntrusiveListElement> v2{v};
+        CHECK_FALSE(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 4U);
+
+        v.push_back(4);
+        v2 = v;
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 5U);
+
+        v2.pop_back();
+        CHECK_FALSE(v == v2);
+        CHECK(v != v2);
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 4U);
+    }
+}
+
+TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2{move(v)};
+        CHECK(v.empty());
+        CHECK(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        v2.push_back(1);
+        v.push_back(2);
+        v2 = move(v);
+        CHECK(v2.front() == 2);
+    }
+
+    {
+        list_intrusive<IntrusiveListElement> v;
+        v.push_back(IntrusiveListElement{0});
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+
+        list_intrusive<IntrusiveListElement> v2{v};
+        CHECK_FALSE(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 4U);
+
+        v.push_back(4);
+        v2 = move(v);
+        CHECK_FALSE(v == v2);
+        CHECK(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 5U);
+
+        v2.pop_back();
+        CHECK(v == v2);
+        CHECK_FALSE(v != v2);
+        CHECK(v.size() == 4U);
+        CHECK(v2.size() == 4U);
+
+        v2.clear();
+        v2 = move(v);
+        CHECK(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v2.size() == 4U);
+        v2.push_back(10);
+        CHECK(v.empty());
+        CHECK_FALSE(v2.empty());
+        CHECK(v2.size() == 5U);
+    }
+}
+
+TEST_CASE("list_intrusive::push_back", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
+
+    v.push_back(1);
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 1U);
+
+    int t = 2;
+    v.push_back(move(t));
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 2U);
+
+    t = 3;
+    v.push_back(t);
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 3U);
+
+    v.emplace_back(4);
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 4U);
+}
+
+TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
+{
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2;
+
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+        v.push_back(4);
+        v.push_back(5);
+
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 0U);
+
+        std::swap(v, v2);
+        CHECK(v2.size() == 5U);
+        CHECK(v.size() == 0U);
+    }
+    {
+        list_intrusive<IntrusiveListElement> v;
+        list_intrusive<IntrusiveListElement> v2;
+
+        v.push_back(1);
+        v.push_back(2);
+        v.push_back(3);
+        v.push_back(4);
+        v.push_back(5);
+
+        CHECK(v.size() == 5U);
+        CHECK(v2.size() == 0U);
+
+        v.swap(v2);
+        CHECK(v2.size() == 5U);
+        CHECK(v.size() == 0U);
+    }
+}
+
+TEST_CASE("list_intrusive::push_front", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v;
+
+    CHECK(v.empty());
+    CHECK(v.size() == 0U);
+
+    v.push_front(1);
+    CHECK_FALSE(v.empty());
+    CHECK(v.size() == 1U);
+
+    v.push_front(2);
+    CHECK(v.size() == 2U);
+
+    v.push_front(3);
+    CHECK(v.size() == 3U);
+
+    v.push_front(4);
+    CHECK(v.size() == 4U);
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{4, 3, 2, 1});
+}
+
+TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+
+    auto it{v.begin()};
+    it++;
+
+    auto iterator{v.insert(it, 10)};
+    CHECK(*iterator == 10);
+    CHECK(*(--iterator) == 1);
+    CHECK(*(++(++iterator)) == 2);
+
+    CHECK(v.size() == 7U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{0, 1, 10, 2, 3, 4, 5});
+
+    auto iterator_float{v.insert(v.end(), 11)};
+
+    CHECK(v == list_intrusive<IntrusiveListElement>{11, 0, 1, 10, 2, 3, 4, 5});
+}
+
+TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{11, 0, 1, 10, 2, 3, 4, 5};
+
+    {
+        v.push_back(6);
+        v.push_front(12);
+
+        CHECK(v.size() == 10U);
+        CHECK_FALSE(v.empty());
+
+        auto it{v.cbegin()};
+        static_assert(std::is_same_v<
+                      decltype(it),
+                      list_intrusive<IntrusiveListElement>::const_iterator>);
+
+        CHECK((*it++) == 12);
+        CHECK((*it++) == 11);
+        CHECK((*it++) == 0);
+        CHECK((*it++) == 1);
+        CHECK((*it++) == 10);
+        CHECK((*it++) == 2);
+        CHECK((*it++) == 3);
+        CHECK((*it++) == 4);
+        CHECK((*it++) == 5);
+        CHECK((*it++) == 6);
+        CHECK(it == v.cend());
+    }
+
+    {
+        auto it_last{--(v.cbegin())};
+        CHECK((*it_last--) == 6);
+        CHECK((*it_last--) == 5);
+        CHECK((*it_last--) == 4);
+        CHECK((*it_last--) == 3);
+        CHECK((*it_last--) == 2);
+        CHECK((*it_last--) == 10);
+        CHECK((*it_last--) == 1);
+        CHECK((*it_last--) == 0);
+        CHECK((*it_last--) == 11);
+        CHECK((*it_last--) == 12);
+        CHECK(it_last == --v.cbegin());
+    }
+}
+*/
