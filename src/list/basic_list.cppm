@@ -32,12 +32,20 @@ class basic_list final
 
         Type inner_element;
 
-        template <typename... Args>
-        BasicListIntrusiveListElement(Args&&... args) noexcept(
-            noexcept(inner_element(forward<Args>(args)...))) :
-            inner_element{forward<Args>(args)...}
+        BasicListIntrusiveListElement(T&& element) :
+            inner_element{move(element)}
         {}
 
+        BasicListIntrusiveListElement(T const& element) : inner_element{element}
+        {}
+/*
+        template <typename... Args>
+        BasicListIntrusiveListElement(Args&&... args) noexcept(
+            //    noexcept(inner_element(forward<Args>(args)...))
+            false) :
+            inner_element{forward<Args>(args)...}
+        {}
+*/
         bool operator==(BasicListIntrusiveListElement const& rhs) const noexcept
         {
             return inner_element == rhs.inner_element;
@@ -165,7 +173,7 @@ public:
 
     constexpr size_type size() const noexcept { return m_content.size(); }
 
-    void push_back(T* value) { m_content.push_back(value); }
+    void push_back(T* value) { push_back(*value); }
 
     void push_back(T const& value) { m_content.push_back(value); }
 
@@ -183,15 +191,15 @@ public:
 
     void push_front(T&& value) { m_content.push_front(move(value)); }
 
-    T const& front() const { return m_content.front(); }
+    T const& front() const { return m_content.front().inner_element; }
 
-    T& front() { return m_content.front(); }
+    T& front() { return m_content.front().inner_element; }
 
     T const& cfront() const { return front(); }
 
     T const& back() const { return m_content.back(); }
 
-    T& back() { return m_content.back(); }
+    T& back() { return m_content.back().inner_element; }
 
     T const& cback() const { return back(); }
 

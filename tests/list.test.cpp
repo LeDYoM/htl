@@ -4,26 +4,21 @@ import htypes;
 
 using namespace htps;
 
-struct ListElementRaw
-{
-    int data;
-};
-
 TEST_CASE("list::list default constructor", "[htypes][list]")
 {
-    list<ListElementRaw> v;
+    list<int> v;
     CHECK(v.empty());
     CHECK(v.size() == 0U);
 }
 
 TEST_CASE("list::list pointer pair constructor", "[htypes][list]")
 {
-    ListElementRaw data[] = {{0}, {1}, {2}, {3}, {4}, {5}};
-    list<ListElementRaw> v(&data[0], &data[6]);
+    int data[] = {0, 1, 2, 3, 4, 5};
+    list<int> v(&data[0], &data[6]);
 
     CHECK(v.size() == 6U);
-    CHECK(v.front().data == 0);
-    CHECK(v.back().data == 5);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
 }
 /*
 TEST_CASE("list_intrusive::list_intrusive initializer_list constructor",
