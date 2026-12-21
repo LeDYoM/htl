@@ -42,7 +42,7 @@ public:
     basic_list_iterator operator++(int)
     {
         basic_list_iterator tmp{*this};
-        (void)(++(*this));
+        m_pointer = m_pointer->next;
         return tmp;
     }
 

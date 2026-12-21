@@ -337,5 +337,72 @@ public:
             }
         }
     }
+
+    T* extract_front() noexcept
+    {
+        if (m_begin != nullptr)
+        {
+            auto* current_first{m_begin};
+            if (m_begin->next == nullptr)
+            {
+                m_begin = nullptr;
+            }
+            else
+            {
+                m_begin = m_begin->next;
+            }
+
+            return current_first;
+        }
+        return nullptr;
+    }
+
+    void pop_front()
+    {
+        T* extracted{extract_front()};
+        if (extracted != nullptr)
+        {
+            delete extracted;
+        }
+    }
+
+    iterator erase(iterator it)
+    {
+        if (m_begin != nullptr)
+        {
+            if (m_begin == it.get())
+            {
+                pop_front();
+                return iterator{m_begin};
+            }
+            else if (m_begin->prev == it.get())
+            {
+                pop_back();
+                return {};
+            }
+            else
+            {
+                it->prev->next = it->next;
+                it->next->prev = it->prev;
+                iterator r{it->next};
+                delete it.get();
+                return r;
+            }
+        }
+        return {};
+    }
+
+    iterator find(T const& value, iterator first = iterator{m_begin})
+    {
+        while (first != nullptr)
+        {
+            if (*first == value)
+            {
+                return first;
+            }
+            ++first;
+        }
+        return first;
+    }
 };
 }  // namespace htps

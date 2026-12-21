@@ -367,3 +367,50 @@ TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
         CHECK(it_last == --v.cbegin());
     }
 }
+
+TEST_CASE("list_intrusive::extract_back", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+    int32_t val{5};
+
+    while (v.size() > 1U)
+    {
+        IntrusiveListElement *element{v.extract_back()};
+        CHECK(element->data == val--);
+    }
+
+    CHECK(val == 0);
+    CHECK(v.size() == 1U);
+    CHECK(v.front() == 0);
+}
+
+TEST_CASE("list_intrusive::extract_front", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+    int32_t val{0};
+
+    while (v.size() > 1U)
+    {
+        IntrusiveListElement *element{v.extract_front()};
+        CHECK(element->data == val++);
+    }
+
+    CHECK(val == 5);
+    CHECK(v.size() == 1U);
+    CHECK(v.front() == 5);
+}
+
+TEST_CASE("list_intrusive::erase", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    auto it{++(++(++(++v.begin())))};
+    CHECK(*it == 4);
+
+    auto it_erased{v.erase(it)};
+    CHECK(*it_erased == 5);
+
+    it = ++it_erased;
+    it_erased = v.erase(it);
+    CHECK(*it_erased == 7);
+
+}
