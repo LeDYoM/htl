@@ -8,9 +8,9 @@ struct IntrusiveListElement
 {
     IntrusiveListElement* prev;
     IntrusiveListElement* next;
-    int data;
+    int32_t data;
 
-    IntrusiveListElement(int _) : data{_} {}
+    IntrusiveListElement(int32_t _) : data{_} {}
 
     bool operator==(IntrusiveListElement const& rhs) const noexcept
     {

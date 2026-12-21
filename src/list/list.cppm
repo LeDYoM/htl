@@ -5,7 +5,8 @@ import :basic_list;
 
 namespace htps
 {
-export template <typename T, typename Allocator = AllocatorType<T>>
+export template <typename T,
+                 template <typename> typename Allocator = AllocatorType>
 using list = basic_list<T, Allocator>;
 
 }  // namespace htps

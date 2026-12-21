@@ -247,7 +247,7 @@ public:
 
     void push_back(T&& value)
     {
-        auto* new_value{Allocator::make_one(move(value))};
+        T* new_value{Allocator::make_one(move(value))};
         push_back(new_value);
     }
 

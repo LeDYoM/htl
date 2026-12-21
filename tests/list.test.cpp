@@ -6,38 +6,37 @@ using namespace htps;
 
 TEST_CASE("list::list default constructor", "[htypes][list]")
 {
-    list<int> v;
+    list<int32_t> v;
     CHECK(v.empty());
     CHECK(v.size() == 0U);
 }
 
 TEST_CASE("list::list pointer pair constructor", "[htypes][list]")
 {
-    int data[] = {0, 1, 2, 3, 4, 5};
-    list<int> v(&data[0], &data[6]);
-
-    CHECK(v.size() == 6U);
-    CHECK(v.front() == 0);
-    CHECK(v.back() == 5);
-}
-/*
-TEST_CASE("list_intrusive::list_intrusive initializer_list constructor",
-          "[htypes][list_intrusive]")
-{
-    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+    int32_t data[] = {0, 1, 2, 3, 4, 5};
+    list<int32_t> v(&data[0], &data[6]);
 
     CHECK(v.size() == 6U);
     CHECK(v.front() == 0);
     CHECK(v.back() == 5);
 }
 
-TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
+TEST_CASE("list::list initializer_list constructor", "[htypes][list]")
 {
-    list_intrusive<IntrusiveListElement> v;
+    list<int32_t> v{0, 1, 2, 3, 4, 5};
+
+    CHECK(v.size() == 6U);
+    CHECK(v.front() == 0);
+    CHECK(v.back() == 5);
+}
+
+TEST_CASE("list::comparison operations", "[htypes][list]")
+{
+    list<int32_t> v;
     CHECK(v.empty());
     CHECK(v.size() == 0U);
 
-    v.push_back(IntrusiveListElement{0});
+    v.push_back(0);
     CHECK(v.size() == 1U);
     v.push_back(1);
     CHECK(v.size() == 2U);
@@ -55,11 +54,11 @@ TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
     }
     CHECK(counter == 4);
 
-    list_intrusive<IntrusiveListElement> v2;
+    list<int32_t> v2;
     CHECK(v2.empty());
     CHECK(v2.size() == 0U);
 
-    v2.push_back(IntrusiveListElement{0});
+    v2.push_back(0);
     v2.push_back(1);
     v2.push_back(2);
     v2.push_back(3);
@@ -94,11 +93,11 @@ TEST_CASE("list_intrusive::comparison operations", "[htypes][list_intrusive]")
     CHECK_FALSE(v != v2);
 }
 
-TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
+TEST_CASE("list::copy", "[htypes][list]")
 {
     {
-        list_intrusive<IntrusiveListElement> v;
-        list_intrusive<IntrusiveListElement> v2{v};
+        list<int32_t> v;
+        list<int32_t> v2{v};
         CHECK(v.empty());
         CHECK(v2.empty());
         CHECK(v == v2);
@@ -112,13 +111,13 @@ TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
     }
 
     {
-        list_intrusive<IntrusiveListElement> v;
-        v.push_back(IntrusiveListElement{0});
+        list<int32_t> v;
+        v.push_back(0);
         v.push_back(1);
         v.push_back(2);
         v.push_back(3);
 
-        list_intrusive<IntrusiveListElement> v2{v};
+        list<int32_t> v2{v};
         CHECK_FALSE(v.empty());
         CHECK_FALSE(v2.empty());
         CHECK(v == v2);
@@ -141,11 +140,11 @@ TEST_CASE("list_intrusive::copy", "[htypes][list_intrusive]")
     }
 }
 
-TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
+TEST_CASE("list::move", "[htypes][list]")
 {
     {
-        list_intrusive<IntrusiveListElement> v;
-        list_intrusive<IntrusiveListElement> v2{move(v)};
+        list<int32_t> v;
+        list<int32_t> v2{move(v)};
         CHECK(v.empty());
         CHECK(v2.empty());
         CHECK(v == v2);
@@ -157,13 +156,13 @@ TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
     }
 
     {
-        list_intrusive<IntrusiveListElement> v;
-        v.push_back(IntrusiveListElement{0});
+        list<int32_t> v;
+        v.push_back(0);
         v.push_back(1);
         v.push_back(2);
         v.push_back(3);
 
-        list_intrusive<IntrusiveListElement> v2{v};
+        list<int32_t> v2{v};
         CHECK_FALSE(v.empty());
         CHECK_FALSE(v2.empty());
         CHECK(v == v2);
@@ -196,9 +195,9 @@ TEST_CASE("list_intrusive::move", "[htypes][list_intrusive]")
     }
 }
 
-TEST_CASE("list_intrusive::push_back", "[htypes][list_intrusive]")
+TEST_CASE("list::push_back", "[htypes][list]")
 {
-    list_intrusive<IntrusiveListElement> v;
+    list<int32_t> v;
 
     v.push_back(1);
     CHECK_FALSE(v.empty());
@@ -219,11 +218,11 @@ TEST_CASE("list_intrusive::push_back", "[htypes][list_intrusive]")
     CHECK(v.size() == 4U);
 }
 
-TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
+TEST_CASE("list::sawp", "[htypes][list]")
 {
     {
-        list_intrusive<IntrusiveListElement> v;
-        list_intrusive<IntrusiveListElement> v2;
+        list<int32_t> v;
+        list<int32_t> v2;
 
         v.push_back(1);
         v.push_back(2);
@@ -239,8 +238,8 @@ TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
         CHECK(v.size() == 0U);
     }
     {
-        list_intrusive<IntrusiveListElement> v;
-        list_intrusive<IntrusiveListElement> v2;
+        list<int32_t> v;
+        list<int32_t> v2;
 
         v.push_back(1);
         v.push_back(2);
@@ -257,9 +256,9 @@ TEST_CASE("list_intrusive::sawp", "[htypes][list_intrusive]")
     }
 }
 
-TEST_CASE("list_intrusive::push_front", "[htypes][list_intrusive]")
+TEST_CASE("list::push_front", "[htypes][list]")
 {
-    list_intrusive<IntrusiveListElement> v;
+    list<int32_t> v;
 
     CHECK(v.empty());
     CHECK(v.size() == 0U);
@@ -277,12 +276,12 @@ TEST_CASE("list_intrusive::push_front", "[htypes][list_intrusive]")
     v.push_front(4);
     CHECK(v.size() == 4U);
 
-    CHECK(v == list_intrusive<IntrusiveListElement>{4, 3, 2, 1});
+    CHECK(v == list<int32_t>{4, 3, 2, 1});
 }
 
-TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
+TEST_CASE("list::insert", "[htypes][list]")
 {
-    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+    list<int32_t> v{0, 1, 2, 3, 4, 5};
 
     CHECK(v.size() == 6U);
     CHECK(v.front() == 0);
@@ -300,16 +299,16 @@ TEST_CASE("list_intrusive::insert", "[htypes][list_intrusive]")
     CHECK(v.front() == 0);
     CHECK(v.back() == 5);
 
-    CHECK(v == list_intrusive<IntrusiveListElement>{0, 1, 10, 2, 3, 4, 5});
+    CHECK(v == list<int32_t>{0, 1, 10, 2, 3, 4, 5});
 
     auto iterator_float{v.insert(v.end(), 11)};
 
-    CHECK(v == list_intrusive<IntrusiveListElement>{11, 0, 1, 10, 2, 3, 4, 5});
+    CHECK(v == list<int32_t>{11, 0, 1, 10, 2, 3, 4, 5});
 }
 
-TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
+TEST_CASE("list::iteration", "[htypes][list]")
 {
-    list_intrusive<IntrusiveListElement> v{11, 0, 1, 10, 2, 3, 4, 5};
+    list<int32_t> v{11, 0, 1, 10, 2, 3, 4, 5};
 
     {
         v.push_back(6);
@@ -319,9 +318,8 @@ TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
         CHECK_FALSE(v.empty());
 
         auto it{v.cbegin()};
-        static_assert(std::is_same_v<
-                      decltype(it),
-                      list_intrusive<IntrusiveListElement>::const_iterator>);
+        static_assert(
+            std::is_same_v<decltype(it), list<int32_t>::const_iterator>);
 
         CHECK((*it++) == 12);
         CHECK((*it++) == 11);
@@ -351,4 +349,4 @@ TEST_CASE("list_intrusive::iteration", "[htypes][list_intrusive]")
         CHECK(it_last == --v.cbegin());
     }
 }
-*/
+

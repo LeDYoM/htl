@@ -21,31 +21,38 @@ namespace htps
  * @tparam T Type of the element of the list.
  * @tparam Allocator Allocator policy class.
  */
-export template <typename T, typename Allocator>
+export template <typename U, template <typename A> typename Allocator>
 class basic_list final
 {
-    template <typename Type>
+    template <typename V>
     struct BasicListIntrusiveListElement
     {
         BasicListIntrusiveListElement* prev{nullptr};
         BasicListIntrusiveListElement* next{nullptr};
 
-        Type inner_element;
+        V inner_element;
 
-        BasicListIntrusiveListElement(T&& element) :
+        BasicListIntrusiveListElement(V&& element) :
             inner_element{move(element)}
         {}
 
-        BasicListIntrusiveListElement(T const& element) : inner_element{element}
+        BasicListIntrusiveListElement(V const& element) : inner_element{element}
         {}
-/*
-        template <typename... Args>
-        BasicListIntrusiveListElement(Args&&... args) noexcept(
-            //    noexcept(inner_element(forward<Args>(args)...))
-            false) :
-            inner_element{forward<Args>(args)...}
-        {}
-*/
+
+        BasicListIntrusiveListElement(
+            BasicListIntrusiveListElement&& element) noexcept = default;
+
+        BasicListIntrusiveListElement(
+            BasicListIntrusiveListElement const& element) = default;
+
+        /*
+                template <typename... Args>
+                BasicListIntrusiveListElement(Args&&... args) noexcept(
+                    //    noexcept(inner_element(forward<Args>(args)...))
+                    false) :
+                    inner_element{forward<Args>(args)...}
+                {}
+        */
         bool operator==(BasicListIntrusiveListElement const& rhs) const noexcept
         {
             return inner_element == rhs.inner_element;
@@ -53,21 +60,25 @@ class basic_list final
     };
 
     using InternalContainer =
-        basic_list_intrusive<BasicListIntrusiveListElement<T>, Allocator>;
+        basic_list_intrusive<BasicListIntrusiveListElement<U>,
+                             Allocator<BasicListIntrusiveListElement<U>>>;
     InternalContainer m_content;
 
 public:
-    using iterator = basic_list_iterator<T>;  //< Iterator for the values
-    using const_iterator =
-        basic_list_const_iterator<T>;  //< Iterator pointing to const
-                                       // values
-    using reference       = T&;        //< Reference to member
-    using rv_reference    = T&&;       //< r-value reference to member
-    using const_reference = const T&;  //< Const reference to members
-    using value_type      = T;   //< Value type of the contained data member
-    using pointer         = T*;  //< Pointer to the contained data type
+    using iterator =
+        basic_list_iterator<BasicListIntrusiveListElement<U>>;  //< Iterator for
+                                                                // the values
+    using const_iterator = basic_list_const_iterator<
+        BasicListIntrusiveListElement<U>>;  //< Iterator
+                                            // pointing to const
+                                            // values
+    using reference       = U&;             //< Reference to member
+    using rv_reference    = U&&;            //< r-value reference to member
+    using const_reference = const U&;       //< Const reference to members
+    using value_type      = U;   //< Value type of the contained data member
+    using pointer         = U*;  //< Pointer to the contained data type
     using const_pointer =
-        T const*;  //< Pointer to const to the contained data type
+        U const*;  //< Pointer to const to the contained data type
     using size_type = size_type;
 
     /**
@@ -76,9 +87,9 @@ public:
      */
     constexpr basic_list() noexcept = default;
 
-    explicit constexpr basic_list(T const& data) : m_content{data} {}
+    explicit constexpr basic_list(U const& data) : m_content{data} {}
 
-    explicit constexpr basic_list(T data) : m_content{move(data)} {}
+    explicit constexpr basic_list(U data) : m_content{move(data)} {}
 
     /**
      * @brief Construct from a couple of iterators
@@ -94,7 +105,7 @@ public:
         }
     }
 
-    explicit constexpr basic_list(std::initializer_list<T> ilist)
+    explicit constexpr basic_list(std::initializer_list<U> ilist)
     {
         for (auto&& elem : ilist)
         {
@@ -102,35 +113,24 @@ public:
         }
     }
 
-    constexpr basic_list(basic_list const& rhs) { *this = rhs; }
+    constexpr basic_list(basic_list const& rhs) = default;
 
-    constexpr basic_list(basic_list&& rhs) noexcept : m_content{move(rhs)} {}
+    constexpr basic_list(basic_list&& rhs) noexcept = default;
 
-    constexpr bool operator==(basic_list const& rhs) const noexcept
-    {
-        return m_content == rhs.m_content;
-    }
+    constexpr basic_list& operator=(basic_list const& rhs) = default;
 
-    constexpr basic_list& operator=(basic_list const& rhs)
-    {
-        m_content = rhs.m_content;
-        return *this;
-    }
+    constexpr basic_list& operator=(basic_list&& rhs) noexcept = default;
+
+    constexpr bool operator==(basic_list const& rhs) const noexcept = default;
 
     constexpr void swap(basic_list& rhs) noexcept
     {
         std::swap(m_content, rhs.m_content);
     }
 
-    constexpr basic_list& operator=(basic_list&& rhs) noexcept
+    constexpr iterator insert(iterator it, U* p_element)
     {
-        std::swap(m_content, rhs.m_content);
-        return *this;
-    }
-
-    constexpr iterator insert(iterator it, T* p_element)
-    {
-        return m_content.insert(it, p_element);
+        return m_content.insert(it, *p_element);
     }
 
     /**
@@ -141,17 +141,20 @@ public:
      * @param element rvalue of the element to insert.
      * @return iterator to the new inserted element.
      */
-    constexpr iterator insert(iterator it, T&& element)
+    constexpr iterator insert(iterator it, U&& element)
     {
-        return insert(it, Allocator::make_one(move(element)));
+        return insert(it, Allocator<U>::make_one(move(element)));
     }
 
-    constexpr iterator insert(iterator it, T const& element)
+    constexpr iterator insert(iterator it, U const& element)
     {
-        return insert(it, Allocator::make_one(element));
+        return insert(it, Allocator<U>::make_one(element));
     }
 
-    constexpr iterator begin() noexcept { return m_content.begin(); }
+    constexpr iterator begin() noexcept
+    {
+        return static_cast<iterator>(m_content.begin());
+    }
 
     constexpr const_iterator begin() const noexcept
     {
@@ -163,7 +166,10 @@ public:
         return m_content.cbegin();
     }
 
-    constexpr iterator end() noexcept { return m_content.end(); }
+    constexpr iterator end() noexcept
+    {
+        return static_cast<iterator>(m_content.end());
+    }
 
     constexpr const_iterator end() const noexcept { return m_content.end(); }
 
@@ -173,11 +179,11 @@ public:
 
     constexpr size_type size() const noexcept { return m_content.size(); }
 
-    void push_back(T* value) { push_back(*value); }
+    void push_back(U* value) { push_back(*value); }
 
-    void push_back(T const& value) { m_content.push_back(value); }
+    void push_back(U const& value) { m_content.push_back(value); }
 
-    void push_back(T&& value) { m_content.push_back(value); }
+    void push_back(U&& value) { m_content.push_back(value); }
 
     template <typename... Args>
     constexpr void emplace_back(Args&&... args)
@@ -185,25 +191,25 @@ public:
         m_content.emplace_back(forward<Args>(args)...);
     }
 
-    void push_front(T* value) { m_content.push_front(value); }
+    void push_front(U* value) { m_content.push_front(value); }
 
-    void push_front(T const& value) { m_content.push_front(value); }
+    void push_front(U const& value) { m_content.push_front(value); }
 
-    void push_front(T&& value) { m_content.push_front(move(value)); }
+    void push_front(U&& value) { m_content.push_front(move(value)); }
 
-    T const& front() const { return m_content.front().inner_element; }
+    U const& front() const { return m_content.front().inner_element; }
 
-    T& front() { return m_content.front().inner_element; }
+    U& front() { return m_content.front().inner_element; }
 
-    T const& cfront() const { return front(); }
+    U const& cfront() const { return front(); }
 
-    T const& back() const { return m_content.back(); }
+    U const& back() const { return m_content.back(); }
 
-    T& back() { return m_content.back().inner_element; }
+    U& back() { return m_content.back().inner_element; }
 
-    T const& cback() const { return back(); }
+    U const& cback() const { return back(); }
 
-    T* extract_back() noexcept { return extract_back(); }
+    U* extract_back() noexcept { return extract_back(); }
 
     void pop_back() { m_content.pop_back(); }
 
