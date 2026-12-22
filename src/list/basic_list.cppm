@@ -209,10 +209,54 @@ public:
 
     U const& cback() const { return back(); }
 
-    U* extract_back() noexcept { return extract_back(); }
+    BasicListIntrusiveListElement<U>* extract_back() noexcept
+    {
+        return m_content.extract_back();
+    }
 
     void pop_back() { m_content.pop_back(); }
 
     void clear() { m_content.clear(); }
+
+    BasicListIntrusiveListElement<U>* extract_front() noexcept
+    {
+        return m_content.extract_front();
+    }
+
+    void pop_front()
+    {
+        auto* extracted{extract_front()};
+        if (extracted != nullptr)
+        {
+            delete extracted;
+        }
+    }
+
+    iterator erase(iterator it) { return m_content.erase(it); }
+
+    iterator find(U const& value, iterator first)
+    {
+        return m_content.find(value, first);
+    }
+
+    const_iterator find(U const& value, const_iterator first) const
+    {
+        return m_content.cfind(value, first);
+    }
+
+    const_iterator cfind(U const& value, const_iterator first) const
+    {
+        return find(value, first);
+    }
+
+    iterator find(U const& value) { return find(value, begin()); }
+
+    const_iterator find(U const& value) const { return cfind(value, cbegin()); }
+
+    const_iterator cfind(U const& value) const
+    {
+        return cfind(value, cbegin());
+    }
 };
+
 }  // namespace htps

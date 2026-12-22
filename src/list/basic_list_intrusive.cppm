@@ -392,7 +392,7 @@ public:
         return {};
     }
 
-    iterator find(T const& value, iterator first = iterator{m_begin})
+    iterator find(T const& value, iterator first)
     {
         while (first != nullptr)
         {
@@ -403,6 +403,33 @@ public:
             ++first;
         }
         return first;
+    }
+
+    const_iterator find(T const& value, const_iterator first) const
+    {
+        while (first != nullptr)
+        {
+            if (*first == value)
+            {
+                return first;
+            }
+            ++first;
+        }
+        return first;
+    }
+
+    const_iterator cfind(T const& value, const_iterator first) const
+    {
+        return find(value, first);
+    }
+
+    iterator find(T const& value) { return find(value, begin()); }
+
+    const_iterator find(T const& value) const { return cfind(value, cbegin()); }
+
+    const_iterator cfind(T const& value) const
+    {
+        return cfind(value, cbegin());
     }
 };
 }  // namespace htps

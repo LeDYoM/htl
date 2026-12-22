@@ -350,3 +350,113 @@ TEST_CASE("list::iteration", "[htypes][list]")
     }
 }
 
+TEST_CASE("list::extract_back", "[htypes][list]")
+{
+    list<int32_t> v{0, 1, 2, 3, 4, 5};
+    int32_t val{5};
+
+    while (v.size() > 1U)
+    {
+        auto* element{v.extract_back()};
+        CHECK(element->inner_element == val--);
+    }
+
+    CHECK(val == 0);
+    CHECK(v.size() == 1U);
+    CHECK(v.front() == 0);
+}
+/*
+TEST_CASE("list_intrusive::extract_front", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5};
+    int32_t val{0};
+
+    while (v.size() > 1U)
+    {
+        IntrusiveListElement* element{v.extract_front()};
+        CHECK(element->data == val++);
+    }
+
+    CHECK(val == 5);
+    CHECK(v.size() == 1U);
+    CHECK(v.front() == 5);
+}
+
+TEST_CASE("list_intrusive::erase", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    auto it{++(++(++(++v.begin())))};
+    CHECK(*it == 4);
+
+    auto it_erased{v.erase(it)};
+    CHECK(*it_erased == 5);
+
+    it        = ++it_erased;
+    it_erased = v.erase(it);
+    CHECK(*it_erased == 7);
+}
+
+TEST_CASE("list_intrusive::find", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+    for (int32_t i{0}; i < 10; ++i)
+    {
+        auto it{v.find(i)};
+        CHECK(*it == i);
+    }
+
+    auto it_base{v.begin()};
+    for (int32_t i{0}; i < 10; ++i)
+    {
+        auto it{v.find(i, it_base)};
+        CHECK(*it == i);
+        it_base = it;
+    }
+
+    CHECK(v.find(11) == v.end());
+
+    v.clear();
+
+    CHECK(v.find(0) == v.end());
+}
+
+TEST_CASE("list_intrusive::cfind", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+
+    for (int32_t i{0}; i < 10; ++i)
+    {
+        auto it{v.cfind(i)};
+        CHECK(*it == i);
+    }
+
+    auto it_base{v.cbegin()};
+    for (int32_t i{0}; i < 10; ++i)
+    {
+        auto it{v.cfind(i, it_base)};
+        CHECK(*it == i);
+        it_base = it;
+    }
+
+    CHECK(v.cfind(11) == v.cend());
+
+    v.clear();
+
+    CHECK(v.cfind(0) == v.cend());
+}
+
+TEST_CASE("list_intrusive::combination", "[htypes][list_intrusive]")
+{
+    list_intrusive<IntrusiveListElement> v{0};
+    CHECK(v.size() == 1U);
+    CHECK(v.erase(v.begin()) == v.end());
+
+    CHECK(v.size() == 0U);
+    CHECK(v.empty());
+
+    auto it{v.insert(v.begin(), IntrusiveListElement{0})};
+    CHECK(*it == 0);
+
+}
+*/
