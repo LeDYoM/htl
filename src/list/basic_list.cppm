@@ -21,7 +21,7 @@ namespace htps
  * @tparam T Type of the element of the list.
  * @tparam Allocator Allocator policy class.
  */
-export template <typename U, template <typename A> typename Allocator>
+export template <typename T, template <typename A> typename Allocator>
 class basic_list final
 {
     template <typename V>
@@ -60,25 +60,25 @@ class basic_list final
     };
 
     using InternalContainer =
-        basic_list_intrusive<BasicListIntrusiveListElement<U>,
-                             Allocator<BasicListIntrusiveListElement<U>>>;
+        basic_list_intrusive<BasicListIntrusiveListElement<T>,
+                             Allocator<BasicListIntrusiveListElement<T>>>;
     InternalContainer m_content;
 
 public:
     using iterator =
-        basic_list_iterator<BasicListIntrusiveListElement<U>>;  //< Iterator for
+        basic_list_iterator<BasicListIntrusiveListElement<T>>;  //< Iterator for
                                                                 // the values
     using const_iterator = basic_list_const_iterator<
-        BasicListIntrusiveListElement<U>>;  //< Iterator
+        BasicListIntrusiveListElement<T>>;  //< Iterator
                                             // pointing to const
                                             // values
-    using reference       = U&;             //< Reference to member
-    using rv_reference    = U&&;            //< r-value reference to member
-    using const_reference = const U&;       //< Const reference to members
-    using value_type      = U;   //< Value type of the contained data member
-    using pointer         = U*;  //< Pointer to the contained data type
+    using reference       = T&;             //< Reference to member
+    using rv_reference    = T&&;            //< r-value reference to member
+    using const_reference = T const&;       //< Const reference to members
+    using value_type      = T;   //< Value type of the contained data member
+    using pointer         = T*;  //< Pointer to the contained data type
     using const_pointer =
-        U const*;  //< Pointer to const to the contained data type
+        T const*;  //< Pointer to const to the contained data type
     using size_type = size_type;
 
     /**
@@ -87,9 +87,9 @@ public:
      */
     constexpr basic_list() noexcept = default;
 
-    explicit constexpr basic_list(U const& data) : m_content{data} {}
+    explicit constexpr basic_list(const_reference data) : m_content{data} {}
 
-    explicit constexpr basic_list(U data) : m_content{move(data)} {}
+    explicit constexpr basic_list(value_type data) : m_content{move(data)} {}
 
     /**
      * @brief Construct from a couple of iterators
@@ -105,7 +105,7 @@ public:
         }
     }
 
-    explicit constexpr basic_list(std::initializer_list<U> ilist)
+    explicit constexpr basic_list(std::initializer_list<value_type> ilist)
     {
         for (auto&& elem : ilist)
         {
@@ -128,7 +128,7 @@ public:
         std::swap(m_content, rhs.m_content);
     }
 
-    constexpr iterator insert(iterator it, U* p_element)
+    constexpr iterator insert(iterator it, pointer p_element)
     {
         return m_content.insert(it, *p_element);
     }
@@ -141,14 +141,14 @@ public:
      * @param element rvalue of the element to insert.
      * @return iterator to the new inserted element.
      */
-    constexpr iterator insert(iterator it, U&& element)
+    constexpr iterator insert(iterator it, rv_reference element)
     {
-        return insert(it, Allocator<U>::make_one(move(element)));
+        return insert(it, Allocator<value_type>::make_one(move(element)));
     }
 
-    constexpr iterator insert(iterator it, U const& element)
+    constexpr iterator insert(iterator it, const_reference element)
     {
-        return insert(it, Allocator<U>::make_one(element));
+        return insert(it, Allocator<value_type>::make_one(element));
     }
 
     constexpr iterator begin() noexcept
@@ -179,11 +179,11 @@ public:
 
     constexpr size_type size() const noexcept { return m_content.size(); }
 
-    void push_back(U* value) { push_back(*value); }
+    void push_back(pointer value) { push_back(*value); }
 
-    void push_back(U const& value) { m_content.push_back(value); }
+    void push_back(const_reference value) { m_content.push_back(value); }
 
-    void push_back(U&& value) { m_content.push_back(value); }
+    void push_back(rv_reference value) { m_content.push_back(move(value)); }
 
     template <typename... Args>
     constexpr void emplace_back(Args&&... args)
@@ -191,25 +191,25 @@ public:
         m_content.emplace_back(forward<Args>(args)...);
     }
 
-    void push_front(U* value) { m_content.push_front(value); }
+    void push_front(pointer value) { m_content.push_front(value); }
 
-    void push_front(U const& value) { m_content.push_front(value); }
+    void push_front(const_reference value) { m_content.push_front(value); }
 
-    void push_front(U&& value) { m_content.push_front(move(value)); }
+    void push_front(rv_reference value) { m_content.push_front(move(value)); }
 
-    U const& front() const { return m_content.front().inner_element; }
+    const_reference front() const { return m_content.front().inner_element; }
 
-    U& front() { return m_content.front().inner_element; }
+    reference front() { return m_content.front().inner_element; }
 
-    U const& cfront() const { return front(); }
+    const_reference cfront() const { return front(); }
 
-    U const& back() const { return m_content.back(); }
+    const_reference back() const { return m_content.back(); }
 
-    U& back() { return m_content.back().inner_element; }
+    reference back() { return m_content.back().inner_element; }
 
-    U const& cback() const { return back(); }
+    const_reference cback() const { return back(); }
 
-    BasicListIntrusiveListElement<U>* extract_back() noexcept
+    BasicListIntrusiveListElement<value_type>* extract_back() noexcept
     {
         return m_content.extract_back();
     }
@@ -218,7 +218,7 @@ public:
 
     void clear() { m_content.clear(); }
 
-    BasicListIntrusiveListElement<U>* extract_front() noexcept
+    BasicListIntrusiveListElement<value_type>* extract_front() noexcept
     {
         return m_content.extract_front();
     }
@@ -234,26 +234,26 @@ public:
 
     iterator erase(iterator it) { return m_content.erase(it); }
 
-    iterator find(U const& value, iterator first)
+    iterator find(const_reference value, iterator first)
     {
         return m_content.find(value, first);
     }
 
-    const_iterator find(U const& value, const_iterator first) const
+    const_iterator find(const_reference value, const_iterator first) const
     {
         return m_content.cfind(value, first);
     }
 
-    const_iterator cfind(U const& value, const_iterator first) const
+    const_iterator cfind(const_reference value, const_iterator first) const
     {
         return find(value, first);
     }
 
-    iterator find(U const& value) { return find(value, begin()); }
+    iterator find(const_reference value) { return find(value, begin()); }
 
-    const_iterator find(U const& value) const { return cfind(value, cbegin()); }
+    const_iterator find(const_reference value) const { return cfind(value, cbegin()); }
 
-    const_iterator cfind(U const& value) const
+    const_iterator cfind(const_reference value) const
     {
         return cfind(value, cbegin());
     }
