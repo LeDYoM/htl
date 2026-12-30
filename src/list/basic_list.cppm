@@ -45,14 +45,12 @@ class basic_list final
         BasicListIntrusiveListElement(
             BasicListIntrusiveListElement const& element) = default;
 
-        /*
-                template <typename... Args>
-                BasicListIntrusiveListElement(Args&&... args) noexcept(
-                    //    noexcept(inner_element(forward<Args>(args)...))
-                    false) :
-                    inner_element{forward<Args>(args)...}
-                {}
-        */
+        template <typename... Args>
+        explicit constexpr BasicListIntrusiveListElement(
+            Args&&... args) noexcept(noexcept(V{forward<Args>(args)...})) :
+            inner_element{forward<Args>(args)...}
+        {}
+
         bool operator==(BasicListIntrusiveListElement const& rhs) const noexcept
         {
             return inner_element == rhs.inner_element;
@@ -251,7 +249,10 @@ public:
 
     iterator find(const_reference value) { return find(value, begin()); }
 
-    const_iterator find(const_reference value) const { return cfind(value, cbegin()); }
+    const_iterator find(const_reference value) const
+    {
+        return cfind(value, cbegin());
+    }
 
     const_iterator cfind(const_reference value) const
     {

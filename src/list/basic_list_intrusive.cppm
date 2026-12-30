@@ -431,5 +431,57 @@ public:
     {
         return cfind(value, cbegin());
     }
+
+    template <std::predicate<value_type> F>
+    iterator find_if(F&& function, iterator first)
+    {
+        while (first != nullptr)
+        {
+            if ((forward<F>(function)(*first)))
+            {
+                return first;
+            }
+            ++first;
+        }
+        return first;
+    }
+
+    template <std::predicate<value_type> F>
+    iterator find_if(F&& function)
+    {
+        return find_if(forward<F>(function), begin());
+    }
+
+    template <std::predicate<value_type const> F>
+    const_iterator find_if(F&& function, iterator first) const
+    {
+        while (first != nullptr)
+        {
+            if ((forward<F>(function)(std::as_const(*first))))
+            {
+                return first;
+            }
+            ++first;
+        }
+        return first;
+    }
+
+    template <std::predicate<value_type const> F>
+    const_iterator find_if(F&& function) const
+    {
+        return find_if(forward<F>(function), cbegin());
+    }
+
+    template <std::predicate<value_type const> F>
+    const_iterator cfind_if(F&& function, iterator first) const
+    {
+        return find_if(forward<F>(function), first);
+    }
+
+    template <std::predicate<value_type const> F>
+    iterator find_if(F&& function) const
+    {
+        return cfind_if(forward<F>(function), cbegin());
+    }
 };
 }  // namespace htps
