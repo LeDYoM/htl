@@ -1,6 +1,6 @@
 export module htypes:allocator;
 
-import :placement;
+import :basic_construct_destruct;
 import :allocator_malloc_free;
 
 namespace htps

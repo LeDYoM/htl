@@ -1,6 +1,6 @@
 export module htypes:vector_stack;
 
-import :placement;
+import :basic_construct_destruct;
 import :vector_stack_base;
 
 namespace htps

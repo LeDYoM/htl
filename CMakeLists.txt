@@ -37,7 +37,7 @@ target_sources(${target} PRIVATE FILE_SET CXX_MODULES
   src/memory/allocator_malloc_free.cppm
   src/memory/allocator_type.cppm
   src/memory/allocatorfunc.cppm
-  src/memory/placement.cppm
+  src/memory/basic_construct_destruct.cppm
   src/smart_pointers/counter.cppm
   src/smart_pointers/managed_pointer.cppm
   src/smart_pointers/shared_ptr.cppm

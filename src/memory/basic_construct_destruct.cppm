@@ -3,7 +3,7 @@ module;
 #include <cassert>
 #include <new>
 
-export module htypes:placement;
+export module htypes:basic_construct_destruct;
 
 import :btypes;
 
@@ -30,16 +30,18 @@ public:
      */
     template <typename... Args>
     static constexpr void construct(pointer where, Args&&... args) noexcept(
-    //    noexcept(T(forward<Args>(args)...))
-    true
-    )
+        noexcept(T(forward<Args>(args)...)))
     {
         assert(where != nullptr);
-
         ::new (static_cast<void*>(where)) T(forward<Args>(args)...);
     }
 
-    static void destruct(pointer where) noexcept(noexcept(where->~T()))
+    /**
+     * @brief Deletes an object from its address
+     * @param where The address where the object resides
+     */
+    static constexpr void destruct(pointer where) noexcept(
+        noexcept(where->~T()))
     {
         assert(where != nullptr);
         where->~T();
