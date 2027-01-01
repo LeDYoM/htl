@@ -453,7 +453,7 @@ public:
     }
 
     template <std::predicate<value_type const> F>
-    const_iterator find_if(F&& function, iterator first) const
+    const_iterator find_if(F&& function, const_iterator first) const
     {
         while (first != nullptr)
         {
@@ -473,13 +473,13 @@ public:
     }
 
     template <std::predicate<value_type const> F>
-    const_iterator cfind_if(F&& function, iterator first) const
+    const_iterator cfind_if(F&& function, const_iterator first) const
     {
         return find_if(forward<F>(function), first);
     }
 
     template <std::predicate<value_type const> F>
-    iterator find_if(F&& function) const
+    const_iterator cfind_if(F&& function) const
     {
         return cfind_if(forward<F>(function), cbegin());
     }

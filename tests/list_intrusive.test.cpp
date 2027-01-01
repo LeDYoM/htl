@@ -475,21 +475,25 @@ TEST_CASE("list_intrusive::find_if", "[htypes][list_intrusive]")
         CHECK(*it == i);
     }
 
-    /*
-     auto it_base{v.cbegin()};
-     for (int32_t i{0}; i < 10; ++i)
-        {
-            auto it{v.cfind(i, it_base)};
-            CHECK(*it == i);
-            it_base = it;
-        }
+    auto it_base{v.cbegin()};
+    for (int32_t i{0}; i < 10; ++i)
+    {
+        auto it{v.cfind_if(
+            [i](IntrusiveListElement const value) { return value.data == i; },
+            it_base)};
+        CHECK(*it == i);
+        it_base = it;
+    }
 
-        CHECK(v.cfind(11) == v.cend());
+    CHECK(v.cfind_if([](IntrusiveListElement const value) {
+        return value.data == 11;
+    }) == v.cend());
 
-        v.clear();
+    v.clear();
 
-        CHECK(v.cfind(0) == v.cend());
-        */
+    CHECK(v.cfind_if([](IntrusiveListElement const value) {
+        return value.data == 0;
+    }) == v.cend());
 }
 
 TEST_CASE("list_intrusive::combination", "[htypes][list_intrusive]")
