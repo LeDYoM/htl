@@ -25,6 +25,21 @@ include(c_l_u_a)
 set(target htl)
 add_library(${target} OBJECT)
 
+# Memory management
+set(allocator_file src/memory/allocator_malloc_free.cppm)
+if(MSVC)
+  set(allocator_file src/memory/allocator_malloc_free_msvc.cppm)
+endif()
+
+message("Allocator file: ${allocator_file}")
+target_sources(${target} PRIVATE FILE_SET CXX_MODULES
+  FILES
+  ${allocator_file}
+  src/memory/allocator_type.cppm
+  src/memory/allocatorfunc.cppm
+  src/memory/basic_construct_destruct.cppm
+)
+
 target_sources(${target} PRIVATE FILE_SET CXX_MODULES
   FILES
   src/list/basic_list_const_iterator.cppm
@@ -34,10 +49,6 @@ target_sources(${target} PRIVATE FILE_SET CXX_MODULES
   src/list/doubly_linked_node.cppm
   src/list/list_intrusive.cppm
   src/list/list.cppm
-  src/memory/allocator_malloc_free.cppm
-  src/memory/allocator_type.cppm
-  src/memory/allocatorfunc.cppm
-  src/memory/basic_construct_destruct.cppm
   src/smart_pointers/counter.cppm
   src/smart_pointers/managed_pointer.cppm
   src/smart_pointers/shared_ptr.cppm

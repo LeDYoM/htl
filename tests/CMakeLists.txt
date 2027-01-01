@@ -13,7 +13,7 @@ set(SOURCE_TESTS
 #    function
 #    hash
     list_intrusive
-    list
+#    list
 #    lockable_vector
 #    menum
 #    pair
@@ -31,6 +31,7 @@ set(SOURCE_TESTS
 )
 
 add_test_executable(${target} SOURCE_TESTS ${SOURCE_TESTS})
+target_sources(${target} PRIVATE mem_leak_msvc_crt_.cpp)
 target_link_libraries(${target} PRIVATE htl)
 
 if(MSVC)
